@@ -1,0 +1,296 @@
+Akosua Twumwaa Boateng - Mensah
+ID: 66942028
+Cohort C
+
+MariaDB [(none)]> create database Projects;
+Query OK, 1 row affected (0.013 sec)
+
+MariaDB [(none)]> use Projects;
+Database changed
+
+MariaDB [Projects]> create table Department(deptNo varchar(3) not null, deptName varchar(20), mgrEmpNo varchar(3) not null, primary key(deptNo));
+Query OK, 0 rows affected (0.038 sec)
+
+MariaDB [Projects]> describe Department;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| deptNo   | varchar(3)  | NO   | PRI | NULL    |       |
+| deptName | varchar(20) | YES  |     | NULL    |       |
+| mgrEmpNo | varchar(3)  | NO   |     | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+3 rows in set (0.045 sec)
+
+
+MariaDB [Projects]> create table Employee(empNo varchar(3) not null,fName varchar(20) not null,lName varchar(20) not null,address varchar(30),DOB date,sex enum("M","F") not null, position enum("Manager","Team Leader","Analyst","Software Developer"),deptNo varchar(3), primary key(empNo),foreign key(deptNo) references Department(deptNo));
+Query OK, 0 rows affected (0.014 sec)
+
+MariaDB [Projects]> describe Employee;
++----------+--------------------------------------------------------------+------+-----+---------+-------+
+| Field    | Type                                                         | Null | Key | Default | Extra |
++----------+--------------------------------------------------------------+------+-----+---------+-------+
+| empNo    | varchar(3)                                                   | NO   | PRI | NULL    |       |
+| fName    | varchar(20)                                                  | NO   |     | NULL    |       |
+| lName    | varchar(20)                                                  | NO   |     | NULL    |       |
+| address  | varchar(30)                                                  | YES  |     | NULL    |       |
+| DOB      | date                                                         | YES  |     | NULL    |       |
+| sex      | enum('M','F')                                                | NO   |     | NULL    |       |
+| position | enum('Manager','Team Leader','Analyst','Software Developer') | YES  |     | NULL    |       |
+| deptNo   | varchar(3)                                                   | YES  | MUL | NULL    |       |
++----------+--------------------------------------------------------------+------+-----+---------+-------+
+8 rows in set (0.033 sec)
+
+MariaDB [Projects]> create table Project(projNo varchar(3) not null, projName varchar(20) not null, deptNo varchar(3), primary key(projNo), foreign key(deptNo) references Department(deptNo));
+Query OK, 0 rows affected (0.011 sec)
+
+MariaDB [Projects]> describe Project;
++----------+-------------+------+-----+---------+-------+
+| Field    | Type        | Null | Key | Default | Extra |
++----------+-------------+------+-----+---------+-------+
+| projNo   | varchar(5)  | NO   | PRI | NULL    |       |
+| projName | varchar(20) | NO   |     | NULL    |       |
+| deptNo   | varchar(3)  | YES  | MUL | NULL    |       |
++----------+-------------+------+-----+---------+-------+
+3 rows in set (0.016 sec)
+
+
+MariaDB [Projects]> create table WorksOn(empNo varchar(3),projNo varchar(3),dateWorked date,hoursWorked int check(hoursWorked>=0 and hoursWorked<=40), primary key(empNo,projNo,dateWorked), foreign key(empNo) references Employee(empNo), foreign key(projNo) references Project(projNo));
+Query OK, 0 rows affected (0.010 sec)
+
+MariaDB [Projects]> describe WorksOn;
++-------------+------------+------+-----+---------+-------+
+| Field       | Type       | Null | Key | Default | Extra |
++-------------+------------+------+-----+---------+-------+
+| empNo       | varchar(3) | NO   | PRI | NULL    |       |
+| projNo      | varchar(5) | NO   | PRI | NULL    |       |
+| dateWorked  | date       | NO   | PRI | NULL    |       |
+| hoursWorked | int(11)    | YES  |     | NULL    |       |
++-------------+------------+------+-----+---------+-------+
+4 rows in set (0.017 sec)
+
+MariaDB [projects]> INSERT INTO Department (deptNo, deptName, mgrEmpNo) VALUES
+    -> ('D01', 'Engineering',    'E01'),
+    -> ('D02', 'Marketing',      'E04'),
+    -> ('D03', 'Human Resources','E07'),
+    -> ('D04', 'Finance',        'E09'),
+    -> ('D05', 'Research',       'E03'),
+    -> ('D06', 'Sales',          'E06'),
+    -> ('D07', 'Operations',     'E02'),
+    -> ('D08', 'Legal',          'E10'),
+    -> ('D09', 'IT Support',     'E05'),
+    -> ('D10', 'Procurement',    'E08');
+Query OK, 10 rows affected (0.031 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+
+MariaDB [projects]> select * from department;
++--------+-----------------+----------+
+| deptNo | deptName        | mgrEmpNo |
++--------+-----------------+----------+
+| 100    | Science         | 001      |
+| D01    | Engineering     | E01      |
+| D02    | Marketing       | E04      |
+| D03    | Human Resources | E07      |
+| D04    | Finance         | E09      |
+| D05    | Research        | E03      |
+| D06    | Sales           | E06      |
+| D07    | Operations      | E02      |
+| D08    | Legal           | E10      |
+| D09    | IT Support      | E05      |
+| D10    | Procurement     | E08      |
++--------+-----------------+----------+
+11 rows in set (0.008 sec)
+
+MariaDB [projects]> INSERT INTO Employee (empNo, fName, lName, address, DOB, sex, position, deptNo) VALUES
+    -> ('E01', 'Alice',   'Johnson',  '12 Elm Street',    '1980-03-15', 'F', 'Manager',           'D01'),
+    -> ('E02', 'Bob',     'Smith',    '34 Oak Avenue',    '1985-07-22', 'M', 'Manager',           'D07'),
+    -> ('E03', 'Carol',   'Williams', '56 Pine Road',     '1990-11-05', 'F', 'Team Leader',       'D05'),
+    -> ('E04', 'David',   'Brown',    '78 Maple Lane',    '1978-01-30', 'M', 'Manager',           'D02'),
+    -> ('E05', 'Eva',     'Jones',    '90 Cedar Blvd',    '1992-06-18', 'F', 'Analyst',           'D09'),
+    -> ('E06', 'Frank',   'Garcia',   '23 Birch Court',   '1983-09-12', 'M', 'Manager',           'D06'),
+    -> ('E07', 'Grace',   'Martinez', '45 Walnut Way',    '1975-04-25', 'F', 'Manager',           'D03'),
+    -> ('E08', 'Henry',   'Davis',    '67 Spruce Drive',  '1988-12-01', 'M', 'Team Leader',       'D10'),
+    -> ('E09', 'Isla',    'Lopez',    '89 Willow Path',   '1982-08-14', 'F', 'Manager',           'D04'),
+    -> ('E10', 'James',   'Wilson',   '11 Ash Crescent',  '1995-02-28', 'M', 'Software Developer','D08');
+Query OK, 10 rows affected (0.007 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> select * from employee;
++-------+--------+----------+-----------------+------------+-----+--------------------+--------+
+| empNo | fName  | lName    | address         | DOB        | sex | position           | deptNo |
++-------+--------+----------+-----------------+------------+-----+--------------------+--------+
+| 001   | Akosua | Mensah   | Accra           | 2005-03-20 | F   | Manager            | 100    |
+| E01   | Alice  | Johnson  | 12 Elm Street   | 1980-03-15 | F   | Manager            | D01    |
+| E02   | Bob    | Smith    | 34 Oak Avenue   | 1985-07-22 | M   | Manager            | D07    |
+| E03   | Carol  | Williams | 56 Pine Road    | 1990-11-05 | F   | Team Leader        | D05    |
+| E04   | David  | Brown    | 78 Maple Lane   | 1978-01-30 | M   | Manager            | D02    |
+| E05   | Eva    | Jones    | 90 Cedar Blvd   | 1992-06-18 | F   | Analyst            | D09    |
+| E06   | Frank  | Garcia   | 23 Birch Court  | 1983-09-12 | M   | Manager            | D06    |
+| E07   | Grace  | Martinez | 45 Walnut Way   | 1975-04-25 | F   | Manager            | D03    |
+| E08   | Henry  | Davis    | 67 Spruce Drive | 1988-12-01 | M   | Team Leader        | D10    |
+| E09   | Isla   | Lopez    | 89 Willow Path  | 1982-08-14 | F   | Manager            | D04    |
+| E10   | James  | Wilson   | 11 Ash Crescent | 1995-02-28 | M   | Software Developer | D08    |
++-------+--------+----------+-----------------+------------+-----+--------------------+--------+
+11 rows in set (0.001 sec)
+
+
+MariaDB [projects]> INSERT INTO Project (projNo, projName, deptNo) VALUES
+    -> ('SCCS', 'Alpha Launch',    'D01'),
+    -> ('P02', 'Beta Rollout',    'D02'),
+    -> ('P03', 'Gamma Research',  'D05'),
+    -> ('P04', 'Delta Finance',   'D04'),
+    -> ('P05', 'Epsilon HR',      'D03'),
+    -> ('P06', 'Zeta Sales',      'D06'),
+    -> ('P07', 'Eta Operations',  'D07'),
+    -> ('P08', 'Theta Legal',     'D08'),
+    -> ('P09', 'Iota Support',    'D09'),
+    -> ('P10', 'Kappa Procure',   'D10');
+Query OK, 10 rows affected (0.002 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+
+MariaDB [projects]> select * from project;
++--------+----------------+--------+
+| projNo | projName       | deptNo |
++--------+----------------+--------+
+| 111    | Volcano        | 100    |
+| SCCS   | Alpha Launch   | D01    |
+| P02    | Beta Rollout   | D02    |
+| P03    | Gamma Research | D05    |
+| P04    | Delta Finance  | D04    |
+| P05    | Epsilon HR     | D03    |
+| P06    | Zeta Sales     | D06    |
+| P07    | Eta Operations | D07    |
+| P08    | Theta Legal    | D08    |
+| P09    | Iota Support   | D09    |
+| P10    | Kappa Procure  | D10    |
++--------+----------------+--------+
+11 rows in set (0.010 sec)
+
+
+MariaDB [projects]> INSERT INTO WorksOn (empNo, projNo, dateWorked, hoursWorked) VALUES
+    -> ('E01', 'SCCS', '2024-01-10', 8),
+    -> ('E02', 'P07', '2024-01-11', 6),
+    -> ('E03', 'P03', '2024-01-12', 7),
+    -> ('E04', 'P02', '2024-01-13', 5),
+    -> ('E05', 'P09', '2024-01-14', 8),
+    -> ('E06', 'P06', '2024-01-15', 4),
+    -> ('E07', 'P05', '2024-01-16', 9),
+    -> ('E08', 'P10', '2024-01-17', 6),
+    -> ('E09', 'P04', '2024-01-18', 7),
+    -> ('E10', 'P08', '2024-01-19', 5);
+Query OK, 10 rows affected (0.003 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+MariaDB [projects]> select * from workson;
++-------+--------+------------+-------------+
+| empNo | projNo | dateWorked | hoursWorked |
++-------+--------+------------+-------------+
+| 001   | 111    | 2026-06-24 |           5 |
+| E01   | SCCS   | 2024-01-10 |           8 |
+| E02   | P07    | 2024-01-11 |           6 |
+| E03   | P03    | 2024-01-12 |           7 |
+| E04   | P02    | 2024-01-13 |           5 |
+| E05   | P09    | 2024-01-14 |           8 |
+| E06   | P06    | 2024-01-15 |           4 |
+| E07   | P05    | 2024-01-16 |           9 |
+| E08   | P10    | 2024-01-17 |           6 |
+| E09   | P04    | 2024-01-18 |           7 |
+| E10   | P08    | 2024-01-19 |           5 |
++-------+--------+------------+-------------+
+11 rows in set (0.001 sec)
+
+MariaDB [Projects]> create view Female_Managers_Project as select project.projNo, employee.fName, employee.lName, employee.sex, employee.position from Employee, Project where Employee.sex = 'F'and Employee.position = 'Manager'and Employee.deptNo = Project.DeptNo order by Project.projNo;
+Query OK, 0 rows affected (0.074 sec)
+
+MariaDB [projects]> select * from Female_Managers_Project;
++--------+----------+-----+----------+
+| fName  | lName    | sex | position |
++--------+----------+-----+----------+
+| Akosua | Mensah   | F   | Manager  |
+| Alice  | Johnson  | F   | Manager  |
+| Isla   | Lopez    | F   | Manager  |
+| Grace  | Martinez | F   | Manager  |
++--------+----------+-----+----------+
+4 rows in set (0.022 sec)
+
+
+MariaDB [Projects]>  create view Employee_Project_Hours as select project.projNo, employee.empNo, employee.fName, employee.lName, WorksOn.hoursWorked from Employee, Project, WorksOn where employee.deptNo = project.deptNo and project.projNo = WorksOn.projNo;
+Query OK, 0 rows affected (0.030 sec)
+
+
+MariaDB [projects]> select * from Employee_Project_Hours;
++--------+-------+--------+----------+-------------+
+| projNo | empNo | fName  | lName    | hoursWorked |
++--------+-------+--------+----------+-------------+
+| 111    | 001   | Akosua | Mensah   |           5 |
+| SCCS   | E01   | Alice  | Johnson  |           8 |
+| P07    | E02   | Bob    | Smith    |           6 |
+| P03    | E03   | Carol  | Williams |           7 |
+| P02    | E04   | David  | Brown    |           5 |
+| P09    | E05   | Eva    | Jones    |           8 |
+| P06    | E06   | Frank  | Garcia   |           4 |
+| P05    | E07   | Grace  | Martinez |           9 |
+| P10    | E08   | Henry  | Davis    |           6 |
+| P04    | E09   | Isla   | Lopez    |           7 |
+| P08    | E10   | James  | Wilson   |           5 |
++--------+-------+--------+----------+-------------+
+11 rows in set (0.012 sec)
+
+MariaDB [projects]> create view EmpProject(empNo, projNo, totalHours) as select w.empNo, w.projNo, SUM(hoursWorked) from Employee e, Project p, WorksON w where e.empNo = w.empNo and p.projNo = w.projNo group by w.empNo, w.projNo;
+Query OK, 0 rows affected (0.016 sec)
+
+MariaDB [projects]> select * from EmpProject;
++-------+--------+------------+
+| empNo | projNo | totalHours |
++-------+--------+------------+
+| 001   | 111    |          5 |
+| E01   | SCCS   |          8 |
+| E02   | P07    |          6 |
+| E03   | P03    |          7 |
+| E04   | P02    |          5 |
+| E05   | P09    |          8 |
+| E06   | P06    |          4 |
+| E07   | P05    |          9 |
+| E08   | P10    |          6 |
+| E09   | P04    |          7 |
+| E10   | P08    |          5 |
++-------+--------+------------+
+11 rows in set (0.008 sec)
+
+MariaDB [projects]> select projNo from EmpProject where projNo = 'SCCS';
++--------+
+| projNo |
++--------+
+| SCCS   |
++--------+
+1 row in set (0.047 sec)
+
+MariaDB [projects]> select count(projNo) from EmpProject where empNo = 'E10';
++---------------+
+| count(projNo) |
++---------------+
+|             1 |
++---------------+
+1 row in set (0.013 sec)
+
+MariaDB [projects]> select empNo, totalHours from EmpProject group by empNo;
++-------+------------+
+| empNo | totalHours |
++-------+------------+
+| 001   |          5 |
+| E01   |          8 |
+| E02   |          6 |
+| E03   |          7 |
+| E04   |          5 |
+| E05   |          8 |
+| E06   |          4 |
+| E07   |          9 |
+| E08   |          6 |
+| E09   |          7 |
+| E10   |          5 |
++-------+------------+
+11 rows in set (0.018 sec)
+
+
+The ExpensivePart view can be maintained as a separate relation without accessing the Part table, only for certain insertions, deletions, and updates. However, when a tuple in the Part table with partCost > 1000 needs to be deleted from both the Part table and the view, or the partCost needs to be changed to a value < 1000, the Part table would have to be queried to check if partNo has any contracts that have a partCost >= 1000.
